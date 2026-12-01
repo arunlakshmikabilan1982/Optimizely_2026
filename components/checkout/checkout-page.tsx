@@ -347,6 +347,8 @@ export default function CheckoutPage({
           otp,
           amount: totalPrice,
           paymentMethod,
+          selectedPackage,
+          selectedAddOns,
         }),
       })
       const result: unknown = await response.json()
@@ -921,14 +923,16 @@ export default function CheckoutPage({
                 <p className="text-base font-medium">
                   Processing Secure Payment
                   <br />
-                  with DIRECTV...
+                  with Media Portal...
                 </p>
               </div>
             )}
 
             {step === 'success' && receipt && (
               <section className="rounded-2xl border border-white/10 bg-[#080b18] p-4 text-center">
-                <h2 className="text-xl font-extrabold">Welcome to DIRECTV!</h2>
+                <h2 className="text-xl font-extrabold">
+                  Welcome to Media Portal!
+                </h2>
                 <Icon
                   name="check-circle"
                   className="mx-auto my-3 h-12 w-12 text-emerald-500"

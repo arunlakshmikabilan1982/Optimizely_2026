@@ -104,24 +104,6 @@ function BagIcon({ className }: { className?: string }) {
   )
 }
 
-function ProfileIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <circle cx="12" cy="8" r="4" />
-      <path d="M5 21a7 7 0 0 1 14 0" />
-    </svg>
-  )
-}
-
 function MenuIcon({ open, className }: { open: boolean; className?: string }) {
   return (
     <svg
@@ -184,6 +166,9 @@ export function HeaderClient({
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [authUser, setAuthUser] = useState<AuthUser | null>(null)
   const [authMessage, setAuthMessage] = useState<string | null>(null)
+  const profileName =
+    authUser?.name?.trim() || authUser?.email?.trim() || 'My account'
+  const profileInitial = Array.from(profileName)[0]?.toUpperCase() ?? 'U'
 
   useEffect(() => {
     try {
@@ -328,6 +313,9 @@ export function HeaderClient({
     href === '/'
       ? pathname === '/'
       : pathname === href || pathname?.startsWith(`${href}/`)
+  const isExactActive = (href: string) => pathname === href
+  const profileHref = `/${locale}/account`
+  const orderSummaryHref = `/${locale}/order-summary`
 
   const submitZip = (e: React.FormEvent) => {
     e.preventDefault()
@@ -439,22 +427,23 @@ export function HeaderClient({
               <button
                 type="button"
                 onClick={() => setIsProfileMenuOpen((open) => !open)}
-                className="focus-visible-custom flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white transition-colors hover:bg-white/10"
-                aria-label="Toggle profile menu"
+                className="focus-visible-custom flex h-10 w-10 items-center justify-center rounded-full border border-blue-500 bg-white text-base font-semibold text-slate-900 transition-colors hover:bg-blue-50"
+                aria-label={`Open profile menu for ${profileName}`}
+                title={profileName}
                 aria-expanded={isProfileMenuOpen}
                 aria-haspopup="menu"
               >
-                <ProfileIcon className="h-5 w-5" />
+                <span aria-hidden="true">{profileInitial}</span>
               </button>
               {isProfileMenuOpen && (
                 <div
                   role="menu"
-                  aria-label="Profile and site navigation"
+                  aria-label="Account menu"
                   className="absolute right-0 top-full z-50 w-60 rounded-xl border border-white/10 bg-[#090e22] p-2 text-white shadow-2xl"
                 >
                   <div className="border-b border-white/10 px-3 py-2">
                     <p className="truncate text-sm font-semibold">
-                      {authUser.name || 'My account'}
+                      {profileName}
                     </p>
                     {authUser.email && (
                       <p className="truncate text-xs text-gray-400">
@@ -463,25 +452,33 @@ export function HeaderClient({
                     )}
                   </div>
                   <Link
-                    href={`/${locale}/account`}
+                    href={profileHref}
                     role="menuitem"
+                    aria-current={isExactActive(profileHref) ? 'page' : undefined}
                     onClick={() => setIsProfileMenuOpen(false)}
-                    className="block rounded-lg px-3 py-2 text-sm font-semibold text-sky-300 hover:bg-white/5 hover:text-white"
+                    className={`block rounded-lg px-3 py-2 text-sm font-semibold hover:bg-white/5 hover:text-white ${
+                      isExactActive(profileHref)
+                        ? 'text-sky-300'
+                        : 'text-gray-200'
+                    }`}
                   >
                     Profile
                   </Link>
-                  <button
-                    type="button"
+                  <Link
+                    href={orderSummaryHref}
                     role="menuitem"
-                    onClick={() => {
-                      setTempZip(zipCode)
-                      setIsZipModalOpen(true)
-                      setIsProfileMenuOpen(false)
-                    }}
-                    className="block w-full rounded-lg px-3 py-2 text-left text-sm text-gray-200 hover:bg-white/5 hover:text-white"
+                    aria-current={
+                      isExactActive(orderSummaryHref) ? 'page' : undefined
+                    }
+                    onClick={() => setIsProfileMenuOpen(false)}
+                    className={`block rounded-lg px-3 py-2 text-sm hover:bg-white/5 hover:text-white ${
+                      isExactActive(orderSummaryHref)
+                        ? 'text-sky-300'
+                        : 'text-gray-200'
+                    }`}
                   >
-                    Check availability (ZIP)
-                  </button>
+                    Order summary
+                  </Link>
                   <button
                     type="button"
                     role="menuitem"
@@ -491,34 +488,15 @@ export function HeaderClient({
                     }}
                     className="block w-full rounded-lg px-3 py-2 text-left text-sm text-gray-200 hover:bg-white/5 hover:text-white"
                   >
-                    Order summary ({cartCount})
+                    Cart ({cartCount})
                   </button>
-                  {links.map((item) => (
-                    <Link
-                      key={`profile-${item.href}-${item.label}`}
-                      href={item.href}
-                      role="menuitem"
-                      onClick={() => setIsProfileMenuOpen(false)}
-                      className="block rounded-lg px-3 py-2 text-sm text-gray-200 hover:bg-white/5 hover:text-white"
-                    >
-                      {item.label}
-                    </Link>
-                  ))}
-                  <Link
-                    href={ctaHref}
-                    role="menuitem"
-                    onClick={() => setIsProfileMenuOpen(false)}
-                    className="block rounded-lg px-3 py-2 text-sm text-gray-200 hover:bg-white/5 hover:text-white"
-                  >
-                    {ctaText}
-                  </Link>
                   <button
                     type="button"
                     role="menuitem"
                     onClick={signOut}
                     className="mt-1 block w-full rounded-lg border-t border-white/10 px-3 py-2 text-left text-sm text-gray-300 hover:bg-white/5 hover:text-white"
                   >
-                    Sign out
+                    Logout
                   </button>
                 </div>
               )}
@@ -567,8 +545,13 @@ export function HeaderClient({
           {authUser ? (
             <div className="mt-2 flex flex-col gap-1 border-t border-white/10 pt-2">
               <Link
-                href={`/${locale}/account`}
-                className="rounded-lg px-3 py-2 text-sm font-semibold text-sky-300 hover:bg-white/5"
+                href={profileHref}
+                aria-current={isExactActive(profileHref) ? 'page' : undefined}
+                className={`rounded-lg px-3 py-2 text-sm font-semibold hover:bg-white/5 ${
+                  isExactActive(profileHref)
+                    ? 'text-sky-300'
+                    : 'text-gray-300'
+                }`}
               >
                 Profile
               </Link>
