@@ -2,6 +2,7 @@
 import React, { useState } from 'react';
 import { HelpSupportBlock as HelpSupportBlockProps, SupportCategoryItem } from '@/lib/optimizely/types/generated';
 import { castContent, SafeContent } from '@/lib/optimizely/types/typeUtils';
+import { trackZaiusEvent } from '@/services/analytics/zaius';
 
 export default function HelpSupportBlock({
   Title = "How can we help you today?",
@@ -13,6 +14,11 @@ export default function HelpSupportBlock({
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (searchQuery.trim()) {
+      trackZaiusEvent('support', {
+        action: 'search',
+        query_length: searchQuery.trim().length,
+        page_name: 'support',
+      });
       window.location.href = `/search?q=${encodeURIComponent(searchQuery)}`;
     }
   };
@@ -48,6 +54,12 @@ export default function HelpSupportBlock({
             {/* Mic Trigger Button */}
             <button
               type="button"
+              onClick={() => {
+                trackZaiusEvent('support', {
+                  action: 'voice_search_select',
+                  page_name: 'support',
+                });
+              }}
               className="absolute right-5 text-slate-500 hover:text-slate-800 transition-colors p-1 text-lg"
               aria-label="Voice search"
             >
@@ -70,6 +82,13 @@ export default function HelpSupportBlock({
               <a
                 key={index}
                 href={categoryUrl}
+                onClick={() => {
+                  trackZaiusEvent('support', {
+                    action: 'category_select',
+                    category_name: categoryTitle ?? 'unknown',
+                    page_name: 'support',
+                  });
+                }}
                 className="group flex flex-col items-center text-center space-y-4 focus:outline-none"
               >
                 {/* Round Grey Circle Icon Container with JPG Image */}

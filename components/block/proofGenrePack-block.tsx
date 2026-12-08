@@ -3,6 +3,7 @@ import React from 'react';
 import { ProofOfGenrePackItem, ProofOfGenrePack as ProofOfGenrePackProps } from '@/lib/optimizely/types/generated';
 import { castContent, SafeContent } from '@/lib/optimizely/types/typeUtils';
 import ProofGenrePackSlider from './proofGenrePackSlider'; 
+import { TrackedLink } from '@/components/analytics/tracked-link'
 
 export default function ProofOfGenrePack({
   Title,
@@ -45,12 +46,18 @@ export default function ProofOfGenrePack({
       {/* 4. Keep the interactive CTA link here on the Server side */}
       {ShopGenreCTA && (
         <div>
-          <a
+          <TrackedLink
             href={ShopGenreCTA.url?.default ?? "#"}
+            eventType="cta"
+            eventProperties={{
+              action: 'select',
+              cta_name: ShopGenreCTA.title ?? 'Shop Genre Packs',
+              page_name: 'testimonials',
+            }}
             className="inline-block px-8 py-3.5 border border-slate-900 text-slate-900 font-semibold text-base rounded-full hover:bg-slate-900 hover:text-white transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-slate-900 focus:ring-offset-2"
           >
             {ShopGenreCTA?.title ?? "Shop Genre Packs®"}
-          </a>
+          </TrackedLink>
         </div>
       )}
     </section>

@@ -1,6 +1,7 @@
 import React from 'react';
 import Image from 'next/image';
 import { ImageBanner as ImageBannerProps } from '@/lib/optimizely/types/generated';
+import { TrackedLink } from '@/components/analytics/tracked-link'
 
 export default function ImageBanner({
   BannerImage,
@@ -46,12 +47,18 @@ export default function ImageBanner({
 
             {/* Action Button */}
             <div className="pt-2">
-              <a
+              <TrackedLink
                 href={CTA?.url?.default ?? "#"}
+                eventType="cta"
+                eventProperties={{
+                  action: 'select',
+                  cta_name: CTA?.title ?? 'Pay without signing in',
+                  page_name: 'image_banner',
+                }}
                 className="inline-block px-8 py-3.5 bg-[#7cc3f5] hover:bg-[#6ab3ed] text-slate-950 font-semibold text-base rounded-full shadow-lg transition-all duration-200 focus:outline-none focus:ring-4 focus:ring-blue-300/40 active:scale-95"
               >
                 {CTA?.title ?? "Pay without signing in"}
-              </a>
+              </TrackedLink>
             </div>
           </div>
 

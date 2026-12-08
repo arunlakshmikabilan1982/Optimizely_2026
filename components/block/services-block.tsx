@@ -1,6 +1,6 @@
 import type React from 'react' // Import React
 import { Icon } from '../ui/Icon'
-import Link from 'next/link'
+import { TrackedLink } from '@/components/analytics/tracked-link'
 import {
   ServicesBlock as ServicesBlockProps,
   ServiceItem,
@@ -18,9 +18,18 @@ export default function ServicesBlock({ Title, Description, CtaButtonText,servic
           </span>
           <h2 className="mt-1 text-3xl font-black text-white">{Description}</h2>
         </div>
-        <Link href="/" className="flex items-center gap-1 text-sm font-semibold text-sky-300 hover:underline">
+        <TrackedLink
+          href="/"
+          eventType="navigation"
+          eventProperties={{
+            action: 'select',
+            link_name: CtaButtonText ?? 'Home',
+            page_name: 'services',
+          }}
+          className="flex items-center gap-1 text-sm font-semibold text-sky-300 hover:underline"
+        >
           {CtaButtonText}
-        </Link>
+        </TrackedLink>
       </div>
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-3">

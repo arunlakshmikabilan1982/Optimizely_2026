@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useState, type FormEvent } from 'react'
 import { ApiRequestError } from '@/lib/api/api-manager'
 import { authService } from '@/lib/auth/auth-client.service'
+import { trackZaiusEvent } from '@/services/analytics/zaius'
 
 type AuthFormProps = {
   mode: 'login' | 'register'
@@ -52,6 +53,10 @@ export function AuthForm({ mode, locale }: AuthFormProps) {
     setErrorMessage(null)
     setSuccessMessage(null)
     setIsSubmitting(true)
+    trackZaiusEvent(isRegister ? 'register' : 'login', {
+      action: 'submit',
+      page_name: mode,
+    })
 
     try {
       if (isRegister) {
@@ -62,16 +67,28 @@ export function AuthForm({ mode, locale }: AuthFormProps) {
           email,
           password,
         })
+        trackZaiusEvent('register', {
+          action: 'success',
+          page_name: 'register',
+        })
         setSuccessMessage('Registration successful. You can now sign in.')
         setPassword('')
         return
       }
 
       await authService.login({ email, password })
+      trackZaiusEvent('login', {
+        action: 'success',
+        page_name: 'login',
+      })
       router.replace(`/${locale}`)
       router.refresh()
     } catch (error) {
       console.error(`Unable to submit the ${mode} form.`, error)
+      trackZaiusEvent(isRegister ? 'register' : 'login', {
+        action: 'failure',
+        page_name: mode,
+      })
       setErrorMessage(
         error instanceof ApiRequestError
           ? (getErrorMessage(error.responseData) ??
@@ -187,6 +204,12 @@ export function AuthForm({ mode, locale }: AuthFormProps) {
         <Link
           className="font-semibold text-blue-300 hover:text-white"
           href={`/${locale}/${isRegister ? 'login' : 'register'}`}
+          onClick={() =>
+            trackZaiusEvent(isRegister ? 'login' : 'register', {
+              action: 'switch_form',
+              page_name: mode,
+            })
+          }
         >
           {isRegister ? 'Sign in' : 'Create an account'}
         </Link>

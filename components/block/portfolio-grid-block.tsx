@@ -1,12 +1,14 @@
 'use client'
 
-import { useState } from 'react'
 import {
   PortfolioChannelsIncluded,
   PortfolioGridBlock as PortfolioGridBlockProps,
   PortfolioItemBlock,
 } from '@/lib/optimizely/types/generated'
 import { castContent, SafeContent } from '@/lib/optimizely/types/typeUtils'
+import { trackOptimizelyPackageSelection } from '@/services/analytics/optimizely'
+import { trackZaiusEvent } from '@/services/analytics/zaius'
+import { useState } from 'react'
 import { Icon } from '../ui/Icon'
 
 export interface SelectedPackage {
@@ -25,6 +27,8 @@ export interface SelectedAddOn {
   priceMonthly: number
   pricePeriod: string
 }
+
+
 
 export const SELECTED_PACKAGE_KEY = 'selectedBasePackage'
 export const SELECTED_ADD_ONS_KEY = 'selectedAddOns'
@@ -51,6 +55,18 @@ export default function PortfolioGridBlock({
       new CustomEvent<SelectedPackage>(PACKAGE_SELECTED_EVENT, {
         detail: pkg,
       }),
+    )
+    trackZaiusEvent('cart', {
+      action: 'add_to_cart',
+      package_name: pkg.name,
+      package_id: pkg.id,
+      displayed_price: pkg.priceMonthly,
+      page_name: 'packages',
+    })
+    console.log("Optimisely test");
+    trackOptimizelyPackageSelection(
+      { id: pkg.id, name: pkg.name, price: pkg.priceMonthly },
+      `Select ${pkg.name}`,
     )
   }
 
@@ -100,11 +116,10 @@ export default function PortfolioGridBlock({
           return (
             <div
               key={index}
-              className={`relative flex h-full flex-col rounded-2xl border p-6 text-white shadow-lg transition-all duration-300 hover:-translate-y-1 hover:border-blue-500 hover:bg-[#00132d] hover:shadow-xl hover:shadow-blue-950/40 ${
-                isSelected
-                  ? 'border-blue-500 bg-[#00132d] shadow-xl shadow-blue-950/40'
-                  : 'border-white/10 bg-[#080b1b] shadow-black/20'
-              }`}
+              className={`relative flex h-full flex-col rounded-2xl border p-6 text-white shadow-lg transition-all duration-300 hover:-translate-y-1 hover:border-blue-500 hover:bg-[#00132d] hover:shadow-xl hover:shadow-blue-950/40 ${isSelected
+                ? 'border-blue-500 bg-[#00132d] shadow-xl shadow-blue-950/40'
+                : 'border-white/10 bg-[#080b1b] shadow-black/20'
+                }`}
             >
               {pkgItem.isPopular && (
                 <div className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-[#006dff] px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-white shadow-md">
@@ -120,7 +135,7 @@ export default function PortfolioGridBlock({
                   <span className="text-4xl font-black text-white">{pkgItem?.monthlyPrices}</span>
                   <span className="text-xs text-gray-400">{pkgItem?.pricePeriod}</span>
                   <div className="mt-1 text-[11px] font-medium text-gray-400">
-                    {pkgItem?.channelsCount} 
+                    {pkgItem?.channelsCount}
                   </div>
                 </div>
 
@@ -136,11 +151,10 @@ export default function PortfolioGridBlock({
 
               <button
                 onClick={() => handleSelect(pkg)}
-                className={`mt-auto w-full rounded-full py-3 text-xs font-bold transition-all focus-visible-custom ${
-                  isSelected
-                    ? 'bg-[#006dff] text-white shadow-lg shadow-blue-900/40 hover:bg-blue-600'
-                    : 'bg-[#202432] text-white hover:bg-[#006dff] hover:shadow-lg hover:shadow-blue-900/40'
-                }`}
+                className={`mt-auto w-full rounded-full py-3 text-xs font-bold transition-all focus-visible-custom ${isSelected
+                  ? 'bg-[#006dff] text-white shadow-lg shadow-blue-900/40 hover:bg-blue-600'
+                  : 'bg-[#202432] text-white hover:bg-[#006dff] hover:shadow-lg hover:shadow-blue-900/40'
+                  }`}
               >
                 Select {pkgItem.title}
               </button>

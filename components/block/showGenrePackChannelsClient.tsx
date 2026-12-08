@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
+import { trackZaiusEvent } from '@/services/analytics/zaius';
 
 export interface FormattedChannelItem {
   id: string;
@@ -88,7 +89,17 @@ export default function ShowGenrePackChannelsClient({
           <input
             type="text"
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onChange={(e) => {
+              const nextQuery = e.target.value
+              setSearchQuery(nextQuery)
+              if (!searchQuery.trim() && nextQuery.trim()) {
+                trackZaiusEvent('channel', {
+                  action: 'search',
+                  query_length: nextQuery.trim().length,
+                  page_name: 'channels',
+                })
+              }
+            }}
             placeholder="Search channels or show titles..."
             aria-label="Search channels or show titles"
             className="w-full bg-[#0d1527] border border-slate-800 rounded-full py-2.5 pl-10 pr-4 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-cyan-500 transition-colors"
@@ -105,7 +116,14 @@ export default function ShowGenrePackChannelsClient({
             <button
               key={cat}
               type="button"
-              onClick={() => setSelectedCategory(cat)}
+              onClick={() => {
+                setSelectedCategory(cat);
+                trackZaiusEvent('channel', {
+                  action: 'filter',
+                  category: cat,
+                  page_name: 'channels',
+                });
+              }}
               className={`px-5 py-2 rounded-full text-xs font-medium transition-all ${
                 isActive
                   ? 'bg-blue-600 text-white shadow-lg shadow-blue-500/30'
@@ -170,6 +188,14 @@ export default function ShowGenrePackChannelsClient({
               <div className="shrink-0 w-full md:w-auto">
                 <button
                   type="button"
+                  onClick={() => {
+                    trackZaiusEvent('channel', {
+                      action: 'watch_live_select',
+                      channel_id: channel.id,
+                      channel_name: channel.name,
+                      page_name: 'channels',
+                    });
+                  }}
                   className="w-full md:w-auto bg-[#13233d] hover:bg-cyan-600 text-cyan-300 hover:text-white px-5 py-2.5 rounded-full text-xs font-semibold flex items-center justify-center gap-2 transition-all"
                 >
                   <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">

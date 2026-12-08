@@ -2,6 +2,7 @@ import React from 'react';
 import Image from 'next/image';
 import { ConnectItem, ConnectBlock as ConnectBlockProps } from '@/lib/optimizely/types/generated';
 import { castContent, SafeContent } from '@/lib/optimizely/types/typeUtils';
+import { TrackedLink } from '@/components/analytics/tracked-link'
 
 export default function ConnectBlock({ 
   Description, 
@@ -52,12 +53,19 @@ export default function ConnectBlock({
 
                   {ctaTitle && ctaUrl && (
                     <div className="pt-2">
-                      <a
+                      <TrackedLink
                         href={ctaUrl}
+                        eventType="cta"
+                        eventProperties={{
+                          action: 'select',
+                          cta_name: ctaTitle,
+                          item_name: itemTitle ?? 'unknown',
+                          page_name: 'connect',
+                        }}
                         className="inline-block px-8 py-3 bg-[#0066FF] hover:bg-[#0052cc] text-white font-semibold text-sm rounded-full shadow-md transition-all duration-200 focus:outline-none focus:ring-4 focus:ring-blue-300/40 active:scale-95"
                       >
                         {ctaTitle}
-                      </a>
+                      </TrackedLink>
                     </div>
                   )}
                 </div>

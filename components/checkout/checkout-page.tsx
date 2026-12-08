@@ -21,6 +21,7 @@ import {
   getCvvError,
   getExpirationError,
 } from '@/lib/utils/payment-validation'
+import { trackZaiusEvent } from '@/services/analytics/zaius'
 
 type CheckoutStep = 'cart' | 'checkout' | 'otp' | 'processing' | 'success'
 type PaymentMethod = 'card' | 'paypal' | 'apple-pay' | 'google-pay'
@@ -243,6 +244,10 @@ export default function CheckoutPage({
   }, [locale, onClose, router, step])
 
   const closeDrawer = () => {
+    trackZaiusEvent('checkout', {
+      action: 'close',
+      page_name: 'checkout',
+    })
     if (onClose) {
       onClose()
       return
@@ -268,13 +273,32 @@ export default function CheckoutPage({
   }
 
   const removeSelectedPackage = () => {
+    if (selectedPackage) {
+      trackZaiusEvent('package', {
+        action: 'remove',
+        package_name: selectedPackage.name,
+        package_id: selectedPackage.id,
+        displayed_price: selectedPackage.priceMonthly,
+        page_name: 'checkout',
+      })
+    }
     setSelectedPackage(null)
     setSelectedAddOns([])
     clearSavedPackage()
   }
 
   const removeSelectedAddOn = (id: string) => {
+    const removedAddOn = selectedAddOns.find((addOn) => addOn.id === id)
     const updatedAddOns = selectedAddOns.filter((addOn) => addOn.id !== id)
+    if (removedAddOn) {
+      trackZaiusEvent('package', {
+        action: 'remove_add_on',
+        package_name: removedAddOn.name,
+        package_id: removedAddOn.id,
+        displayed_price: removedAddOn.priceMonthly,
+        page_name: 'checkout',
+      })
+    }
     setSelectedAddOns(updatedAddOns)
     try {
       if (updatedAddOns.length > 0) {
@@ -325,9 +349,24 @@ export default function CheckoutPage({
     }
 
     setPaymentErrors(errors)
-    if (Object.keys(errors).length > 0) return
+    if (Object.keys(errors).length > 0) {
+      trackZaiusEvent('checkout', {
+        action: 'validation_failure',
+        invalid_field_count: Object.keys(errors).length,
+        page_name: 'checkout',
+      })
+      return
+    }
 
     setErrorMessage(null)
+    trackZaiusEvent('checkout', {
+      action: 'details_submit',
+      package_id: selectedPackage.id,
+      payment_method: paymentMethod,
+      displayed_price: totalPrice,
+      add_on_count: selectedAddOns.length,
+      page_name: 'checkout',
+    })
     setStep('otp')
   }
 
@@ -337,6 +376,14 @@ export default function CheckoutPage({
 
     setErrorMessage(null)
     setStep('processing')
+    trackZaiusEvent('checkout', {
+      action: 'purchase_attempt',
+      package_id: selectedPackage.id,
+      payment_method: paymentMethod,
+      displayed_price: totalPrice,
+      add_on_count: selectedAddOns.length,
+      page_name: 'checkout',
+    })
 
     try {
       const response = await fetch('/api/checkout', {
@@ -361,6 +408,12 @@ export default function CheckoutPage({
           typeof result.message === 'string'
             ? result.message
             : 'Payment could not be completed. Please check your details and try again.'
+        trackZaiusEvent('checkout', {
+          action: 'purchase_failure',
+          package_id: selectedPackage.id,
+          payment_method: paymentMethod,
+          page_name: 'checkout',
+        })
         setErrorMessage(message)
         setStep('otp')
         return
@@ -372,9 +425,24 @@ export default function CheckoutPage({
 
       setReceipt(result)
       setStep('success')
+      trackZaiusEvent('purchase', {
+        action: 'complete',
+        package_id: selectedPackage.id,
+        package_name: selectedPackage.name,
+        payment_method: paymentMethod,
+        displayed_price: result.amountCharged,
+        add_on_count: selectedAddOns.length,
+        page_name: 'checkout',
+      })
       clearSavedPackage()
     } catch (error) {
       console.error('Unable to complete checkout.', error)
+      trackZaiusEvent('checkout', {
+        action: 'purchase_failure',
+        package_id: selectedPackage.id,
+        payment_method: paymentMethod,
+        page_name: 'checkout',
+      })
       setErrorMessage(
         'We could not connect to checkout. Please try again in a moment.'
       )
@@ -549,7 +617,17 @@ export default function CheckoutPage({
             </div>
             <button
               type="button"
-              onClick={() => setStep('checkout')}
+              onClick={() => {
+                trackZaiusEvent('checkout', {
+                  action: 'begin',
+                  package_id: selectedPackage.id,
+                  package_name: selectedPackage.name,
+                  displayed_price: totalPrice,
+                  add_on_count: selectedAddOns.length,
+                  page_name: 'checkout',
+                })
+                setStep('checkout')
+              }}
               className="mt-12 w-full rounded-full bg-[#0875ff] py-3 text-sm font-bold text-white shadow-lg shadow-blue-500/30 transition-colors hover:bg-blue-600"
             >
               Proceed to Express Checkout
@@ -658,6 +736,11 @@ export default function CheckoutPage({
                                 setPaymentMethod(option.value)
                                 setPaymentErrors({})
                                 setErrorMessage(null)
+                                trackZaiusEvent('checkout', {
+                                  action: 'payment_method_select',
+                                  payment_method: option.value,
+                                  page_name: 'checkout',
+                                })
                               }}
                             />
                             {option.label}
@@ -904,6 +987,10 @@ export default function CheckoutPage({
                     onClick={() => {
                       setErrorMessage(null)
                       setStep('checkout')
+                      trackZaiusEvent('checkout', {
+                        action: 'return_to_details',
+                        page_name: 'checkout',
+                      })
                     }}
                     className="w-full rounded-full border border-white/15 py-3 text-sm font-semibold text-gray-200 transition-colors hover:bg-white/5"
                   >

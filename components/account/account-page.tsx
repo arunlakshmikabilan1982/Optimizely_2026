@@ -1,11 +1,11 @@
 'use client'
 
-import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { ApiRequestError } from '@/lib/api/api-manager'
 import { authService } from '@/lib/auth/auth-client.service'
 import type { AccountProfile } from '@/lib/auth/auth-payloads'
+import { TrackedLink } from '@/components/analytics/tracked-link'
 
 function formatDate(value: string | null): string {
   if (!value) return 'Not available'
@@ -55,12 +55,18 @@ export default function AccountPage({ locale }: { locale: string }) {
             Your account information from your profile.
           </p>
         </div>
-        <Link
+        <TrackedLink
           href={`/${locale}/packages`}
+          eventType="navigation"
+          eventProperties={{
+            action: 'select',
+            link_name: 'Back to packages',
+            page_name: 'account',
+          }}
           className="rounded-full border border-white/15 px-4 py-2 text-sm font-semibold text-white hover:bg-white/10"
         >
           Back to packages
-        </Link>
+        </TrackedLink>
       </div>
 
       {isLoading ? (

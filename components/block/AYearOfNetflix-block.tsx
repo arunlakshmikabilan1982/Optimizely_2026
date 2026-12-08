@@ -1,7 +1,9 @@
+'use client';
+
 import React from 'react';
 import Image from 'next/image'; // Import Next.js Image component
 import { AYearOfNetflixBanner as AYearOfNetflixBannerProps } from '../../lib/optimizely/types/generated';
-
+import { trackZaiusEvent } from '@/services/analytics/zaius';
 export default function AYearOfNetflixBanner({ 
   Title,   
   Description,  
@@ -53,6 +55,13 @@ export default function AYearOfNetflixBanner({
            <div className="flex flex-wrap items-center gap-4 pt-2">
              <a
                href={ExplorePlanCTA?.url?.default ?? "#"}
+               onClick={() =>
+                 trackZaiusEvent('cta', {
+                   action: 'select',
+                   cta_name: ExplorePlanCTA?.title ?? 'Explore plans',
+                   page_name: 'promotional_banner',
+                 })
+               }
                className="px-7 py-3.5 bg-white text-[#0066FF] font-semibold text-base rounded-full shadow-md hover:bg-slate-100 transition-all duration-200 focus:outline-none focus:ring-4 focus:ring-white/40 active:scale-95"
              >
                {ExplorePlanCTA?.title ?? "Explore plans"}
@@ -60,6 +69,13 @@ export default function AYearOfNetflixBanner({
 
              <a
                href={TryTheExperienceCTA?.url?.default ?? "#"}
+               onClick={() =>
+                 trackZaiusEvent('cta', {
+                   action: 'select',
+                   cta_name: TryTheExperienceCTA?.title ?? 'Try the experience',
+                   page_name: 'promotional_banner',
+                 })
+               }
                className="px-7 py-3.5 bg-transparent text-white font-semibold text-base rounded-full border border-white hover:bg-white/10 transition-all duration-200 focus:outline-none focus:ring-4 focus:ring-white/40 active:scale-95"
              >
                {TryTheExperienceCTA?.title ?? "Try the experience"}
@@ -78,6 +94,12 @@ export default function AYearOfNetflixBanner({
        <span>{TermsDescription} </span>
        <a 
          href={TermsCTA?.url?.default ?? "#"} 
+         onClick={() =>
+           trackZaiusEvent('terms', {
+             action: 'select',
+             page_name: 'promotional_banner',
+           })
+         }
          className="underline font-medium hover:text-slate-700 transition-colors"
        >
          {TermsCTA?.title ?? "Add'l terms"}

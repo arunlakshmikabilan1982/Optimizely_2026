@@ -1,5 +1,5 @@
 import { HeroBlock as HeroBlockProps } from '@/lib/optimizely/types/generated'
-import Link from 'next/link';
+import { TrackedLink } from '@/components/analytics/tracked-link'
 import {Icon} from '../ui/Icon'
 
 export default function HeroBlock({
@@ -35,20 +35,32 @@ console.log('HeroBlockProps:', { description});
         </p>
 
         <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
-          <Link
+          <TrackedLink
             href={exploreAllPackagesDealsCTA?.url?.default || '/packages'}
+            eventType="cta"
+            eventProperties={{
+              action: 'select',
+              cta_name: exploreAllPackagesDealsCTA?.text ?? 'Explore packages',
+              page_name: 'home',
+            }}
             className="flex w-full items-center justify-center gap-2 rounded-full bg-[#006dff] px-8 py-4 text-base font-bold text-white shadow-xl shadow-[#006dff]/30 transition-all hover:bg-blue-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300 sm:w-auto"
           >
            <span>{exploreAllPackagesDealsCTA?.text}</span>
             <Icon name="arrow-right" className="w-5 h-5" />
-          </Link>
-          <Link
+          </TrackedLink>
+          <TrackedLink
             href={viewLiveChannelGuideCTA?.url?.default || '/channels'}
+            eventType="cta"
+            eventProperties={{
+              action: 'select',
+              cta_name: viewLiveChannelGuideCTA?.text ?? 'View channel guide',
+              page_name: 'home',
+            }}
             className="flex w-full items-center justify-center gap-2 rounded-full border border-white/20 bg-white/10 px-8 py-4 text-base font-semibold text-white transition-all hover:bg-white/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300 sm:w-auto"
           >
             <Icon name="tv" className="h-5 w-5 text-sky-300" />
           <span>{viewLiveChannelGuideCTA?.text}</span>
-          </Link>
+          </TrackedLink>
         </div>
       </div>
     </section>

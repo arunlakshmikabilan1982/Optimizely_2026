@@ -17,6 +17,7 @@ import {
   type SelectedPackage,
 } from '@/components/block/portfolio-grid-block'
 import CheckoutPage from '@/components/checkout/checkout-page'
+import { trackZaiusEvent } from '@/services/analytics/zaius'
 
 type NavLink = { label: string; href: string }
 
@@ -320,6 +321,11 @@ export function HeaderClient({
   const submitZip = (e: React.FormEvent) => {
     e.preventDefault()
     if (!/^\d{5}$/.test(tempZip)) {
+      trackZaiusEvent('availability', {
+        action: 'check_failure',
+        reason: 'invalid_zip_format',
+        page_name: pathname ?? '/',
+      })
       setZipStatus({
         ok: false,
         message: 'Please enter a valid 5-digit ZIP code.',
@@ -327,6 +333,10 @@ export function HeaderClient({
       return
     }
     setZipCode(tempZip)
+    trackZaiusEvent('availability', {
+      action: 'check_success',
+      page_name: pathname ?? '/',
+    })
     setZipStatus({
       ok: true,
       message: `Showing channels available in ${tempZip}.`,
@@ -340,12 +350,20 @@ export function HeaderClient({
   const signOut = async () => {
     try {
       await authService.logout()
+      trackZaiusEvent('logout', {
+        action: 'success',
+        page_name: pathname ?? '/',
+      })
       setAuthUser(null)
       setIsProfileMenuOpen(false)
       setAuthMessage(null)
       router.replace(`/${locale}/login`)
     } catch (error) {
       console.error('Unable to sign out.', error)
+      trackZaiusEvent('logout', {
+        action: 'failure',
+        page_name: pathname ?? '/',
+      })
       setAuthMessage('Unable to sign out. Please try again.')
     }
   }
@@ -353,6 +371,12 @@ export function HeaderClient({
   const authControls = !authUser ? (
     <Link
       href={`/${locale}/login`}
+      onClick={() =>
+        trackZaiusEvent('login', {
+          action: 'select',
+          page_name: pathname ?? '/',
+        })
+      }
       className="bg-brand-blue shadow-brand-blue/30 focus-visible-custom inline-flex items-center justify-center rounded-full px-5 py-2 text-sm font-semibold text-white shadow-md transition-all hover:bg-blue-600"
     >
       Sign In
@@ -363,7 +387,16 @@ export function HeaderClient({
     <>
       <div className="mx-auto flex max-w-7xl items-center justify-between">
         <div className="flex items-center gap-8">
-          {logo}
+          <div
+            onClick={() =>
+              trackZaiusEvent('navigation', {
+                action: 'home_select',
+                page_name: pathname ?? '/',
+              })
+            }
+          >
+            {logo}
+          </div>
           <nav
             className="hidden items-center space-x-1 md:flex lg:space-x-2"
             aria-label="Main"
@@ -372,6 +405,13 @@ export function HeaderClient({
               <Link
                 key={`${item.href}-${item.label}`}
                 href={item.href}
+                onClick={() =>
+                  trackZaiusEvent('navigation', {
+                    action: 'select',
+                    link_name: item.label,
+                    page_name: pathname ?? '/',
+                  })
+                }
                 aria-current={isActive(item.href) ? 'page' : undefined}
                 className={`focus-visible-custom rounded-full px-3 py-1.5 text-sm font-medium transition-all ${
                   isActive(item.href)
@@ -391,6 +431,10 @@ export function HeaderClient({
             onClick={() => {
               setTempZip(zipCode)
               setIsZipModalOpen(true)
+              trackZaiusEvent('availability', {
+                action: 'open',
+                page_name: pathname ?? '/',
+              })
             }}
             className="bg-brand-deepNavy hover:border-brand-blue focus-visible-custom flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-1.5 text-xs text-gray-200 transition-colors lg:text-sm"
             title="Check local channel availability"
@@ -402,7 +446,14 @@ export function HeaderClient({
           </button>
           <button
             type="button"
-            onClick={() => setIsCartOpen(true)}
+            onClick={() => {
+              setIsCartOpen(true)
+              trackZaiusEvent('cart', {
+                action: 'open',
+                item_count: cartCount,
+                page_name: pathname ?? '/',
+              })
+            }}
             className="focus-visible-custom relative rounded-full border border-white/10 bg-white/5 p-2 transition-colors hover:bg-white/10"
             aria-label="View Order Summary"
           >
@@ -414,6 +465,13 @@ export function HeaderClient({
 
           <Link
             href={ctaHref}
+            onClick={() =>
+              trackZaiusEvent('cta', {
+                action: 'select',
+                cta_name: ctaText,
+                page_name: pathname ?? '/',
+              })
+            }
             className="bg-brand-blue shadow-brand-blue/30 focus-visible-custom hidden items-center justify-center rounded-full px-5 py-2 text-sm font-semibold text-white shadow-md transition-all hover:bg-blue-600 sm:inline-flex"
           >
             {ctaText}
@@ -426,7 +484,14 @@ export function HeaderClient({
             >
               <button
                 type="button"
-                onClick={() => setIsProfileMenuOpen((open) => !open)}
+                onClick={() => {
+                  const nextOpen = !isProfileMenuOpen
+                  setIsProfileMenuOpen(nextOpen)
+                  trackZaiusEvent('account', {
+                    action: nextOpen ? 'menu_open' : 'menu_close',
+                    page_name: pathname ?? '/',
+                  })
+                }}
                 className="focus-visible-custom flex h-10 w-10 items-center justify-center rounded-full border border-blue-500 bg-white text-base font-semibold text-slate-900 transition-colors hover:bg-blue-50"
                 aria-label={`Open profile menu for ${profileName}`}
                 title={profileName}
@@ -455,7 +520,13 @@ export function HeaderClient({
                     href={profileHref}
                     role="menuitem"
                     aria-current={isExactActive(profileHref) ? 'page' : undefined}
-                    onClick={() => setIsProfileMenuOpen(false)}
+                    onClick={() => {
+                      setIsProfileMenuOpen(false)
+                      trackZaiusEvent('account', {
+                        action: 'profile_select',
+                        page_name: pathname ?? '/',
+                      })
+                    }}
                     className={`block rounded-lg px-3 py-2 text-sm font-semibold hover:bg-white/5 hover:text-white ${
                       isExactActive(profileHref)
                         ? 'text-sky-300'
@@ -470,7 +541,13 @@ export function HeaderClient({
                     aria-current={
                       isExactActive(orderSummaryHref) ? 'page' : undefined
                     }
-                    onClick={() => setIsProfileMenuOpen(false)}
+                    onClick={() => {
+                      setIsProfileMenuOpen(false)
+                      trackZaiusEvent('account', {
+                        action: 'order_summary_select',
+                        page_name: pathname ?? '/',
+                      })
+                    }}
                     className={`block rounded-lg px-3 py-2 text-sm hover:bg-white/5 hover:text-white ${
                       isExactActive(orderSummaryHref)
                         ? 'text-sky-300'
@@ -485,6 +562,11 @@ export function HeaderClient({
                     onClick={() => {
                       setIsCartOpen(true)
                       setIsProfileMenuOpen(false)
+                      trackZaiusEvent('cart', {
+                        action: 'open',
+                        item_count: cartCount,
+                        page_name: pathname ?? '/',
+                      })
                     }}
                     className="block w-full rounded-lg px-3 py-2 text-left text-sm text-gray-200 hover:bg-white/5 hover:text-white"
                   >
@@ -507,7 +589,14 @@ export function HeaderClient({
 
           <button
             type="button"
-            onClick={() => setIsMenuOpen((v) => !v)}
+            onClick={() => {
+              const nextOpen = !isMenuOpen
+              setIsMenuOpen(nextOpen)
+              trackZaiusEvent('navigation', {
+                action: nextOpen ? 'mobile_menu_open' : 'mobile_menu_close',
+                page_name: pathname ?? '/',
+              })
+            }}
             className="focus-visible-custom rounded-full border border-white/10 bg-white/5 p-2 text-white md:hidden"
             aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={isMenuOpen}
@@ -527,6 +616,13 @@ export function HeaderClient({
             <Link
               key={`m-${item.href}-${item.label}`}
               href={item.href}
+              onClick={() =>
+                trackZaiusEvent('navigation', {
+                  action: 'select',
+                  link_name: item.label,
+                  page_name: pathname ?? '/',
+                })
+              }
               className={`rounded-lg px-3 py-2 text-sm font-medium ${
                 isActive(item.href)
                   ? 'bg-brand-blue text-white'
@@ -538,6 +634,13 @@ export function HeaderClient({
           ))}
           <Link
             href={ctaHref}
+            onClick={() =>
+              trackZaiusEvent('cta', {
+                action: 'select',
+                cta_name: ctaText,
+                page_name: pathname ?? '/',
+              })
+            }
             className="bg-brand-blue mt-2 inline-flex items-center justify-center rounded-full px-5 py-2 text-sm font-semibold text-white sm:hidden"
           >
             {ctaText}
@@ -547,6 +650,12 @@ export function HeaderClient({
               <Link
                 href={profileHref}
                 aria-current={isExactActive(profileHref) ? 'page' : undefined}
+                onClick={() =>
+                  trackZaiusEvent('account', {
+                    action: 'profile_select',
+                    page_name: pathname ?? '/',
+                  })
+                }
                 className={`rounded-lg px-3 py-2 text-sm font-semibold hover:bg-white/5 ${
                   isExactActive(profileHref)
                     ? 'text-sky-300'
@@ -587,7 +696,13 @@ export function HeaderClient({
             role="dialog"
             aria-modal="true"
             aria-labelledby="zip-title"
-            onClick={() => setIsZipModalOpen(false)}
+            onClick={() => {
+              setIsZipModalOpen(false)
+              trackZaiusEvent('availability', {
+                action: 'close',
+                page_name: pathname ?? '/',
+              })
+            }}
           >
             <form
               onSubmit={submitZip}
@@ -620,7 +735,13 @@ export function HeaderClient({
               <div className="mt-5 flex justify-end gap-2">
                 <button
                   type="button"
-                  onClick={() => setIsZipModalOpen(false)}
+                  onClick={() => {
+                    setIsZipModalOpen(false)
+                    trackZaiusEvent('availability', {
+                      action: 'cancel',
+                      page_name: pathname ?? '/',
+                    })
+                  }}
                   className="rounded-full px-4 py-2 text-sm text-gray-300 hover:bg-white/5"
                 >
                   Cancel

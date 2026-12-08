@@ -1,7 +1,8 @@
 'use client';
-import React, { useRef } from 'react';
 import { PackageCardItem, PackageCardsCarousel as PackageCardsProps } from '@/lib/optimizely/types/generated';
 import { castContent, SafeContent } from '@/lib/optimizely/types/typeUtils';
+import { trackZaiusEvent } from '@/services/analytics/zaius';
+import { useRef } from 'react';
 import {
   ADD_ON_SELECTED_EVENT,
   type SelectedAddOn,
@@ -32,7 +33,7 @@ export default function PackageCardsCarousel({ Title, PackageItems }: PackageCar
       className="relative w-full scroll-mt-24 bg-[#0a0711] px-4 py-16 text-white sm:px-6 lg:px-8"
     >
       <div className="max-w-7xl mx-auto">
-        
+
         {/* Section Header & Carousel Controls */}
         <div className="flex items-center justify-between mb-10">
           {Title ? (
@@ -44,7 +45,14 @@ export default function PackageCardsCarousel({ Title, PackageItems }: PackageCar
           {/* Carousel Navigation Arrows */}
           <div className="hidden sm:flex items-center gap-3">
             <button
-              onClick={() => scroll('left')}
+              onClick={() => {
+                scroll('left');
+                trackZaiusEvent('package', {
+                  action: 'carousel_scroll',
+                  direction: 'left',
+                  page_name: 'packages',
+                });
+              }}
               className="w-10 h-10 rounded-full bg-[#1a1325] border border-purple-900/50 hover:bg-purple-900/60 flex items-center justify-center text-white transition-colors shadow"
               aria-label="Scroll left"
             >
@@ -53,7 +61,14 @@ export default function PackageCardsCarousel({ Title, PackageItems }: PackageCar
               </svg>
             </button>
             <button
-              onClick={() => scroll('right')}
+              onClick={() => {
+                scroll('right');
+                trackZaiusEvent('package', {
+                  action: 'carousel_scroll',
+                  direction: 'right',
+                  page_name: 'packages',
+                });
+              }}
               className="w-10 h-10 rounded-full bg-[#1a1325] border border-purple-900/50 hover:bg-purple-900/60 flex items-center justify-center text-white transition-colors shadow"
               aria-label="Scroll right"
             >
@@ -87,14 +102,14 @@ export default function PackageCardsCarousel({ Title, PackageItems }: PackageCar
             const addOn: SelectedAddOn | null =
               title && priceMonthly !== null
                 ? {
-                    id: String(
-                      packageItem?._id ??
-                        title.toLowerCase().replace(/[^a-z0-9]+/g, '-')
-                    ),
-                    name: title,
-                    priceMonthly,
-                    pricePeriod: pricePeriod ?? '/mo',
-                  }
+                  id: String(
+                    packageItem?._id ??
+                    title.toLowerCase().replace(/[^a-z0-9]+/g, '-')
+                  ),
+                  name: title,
+                  priceMonthly,
+                  pricePeriod: pricePeriod ?? '/mo',
+                }
                 : null;
 
             return (
@@ -147,8 +162,8 @@ export default function PackageCardsCarousel({ Title, PackageItems }: PackageCar
                     {posterImages.map((posterItem, posterIdx) => {
                       const posterUrl = posterItem?.url?.default;
                       return posterUrl ? (
-                        <div 
-                          key={posterIdx} 
+                        <div
+                          key={posterIdx}
                           className="relative w-full h-32 rounded-lg overflow-hidden bg-slate-900/40 flex-shrink-0"
                         >
                           <img
@@ -200,6 +215,13 @@ export default function PackageCardsCarousel({ Title, PackageItems }: PackageCar
                           detail: addOn,
                         }),
                       );
+                      trackZaiusEvent('cart', {
+                        action: 'add_on_select',
+                        package_name: addOn.name,
+                        package_id: addOn.id,
+                        displayed_price: addOn.priceMonthly,
+                        page_name: 'packages',
+                      });
                     }}
                     className="flex h-9 w-9 items-center justify-center rounded-full bg-purple-950/80 text-white shadow transition-colors hover:bg-purple-800 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
                     aria-label={title ? `Add ${title} to cart` : 'Add package to cart'}

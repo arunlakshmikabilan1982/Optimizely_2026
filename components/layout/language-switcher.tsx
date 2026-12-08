@@ -10,6 +10,7 @@ import {
 import { Globe } from 'lucide-react'
 import { LOCALES } from '@/lib/optimizely/utils/language'
 import { Button } from '../ui/button'
+import { trackZaiusEvent } from '@/services/analytics/zaius'
 
 const LOCALE_NAMES: Record<string, string> = {
   en: 'English',
@@ -23,6 +24,11 @@ export function LanguageSwitcher({ currentLocale }: { currentLocale: string }) {
 
   const handleLocaleChange = (newLocale: string) => {
     const currentPath = pathname
+    trackZaiusEvent('language', {
+      action: 'select',
+      language: newLocale,
+      page_name: currentPath ?? '/',
+    })
 
     const newPath = currentPath.includes(`/${currentLocale}`)
       ? currentPath.replace(`/${currentLocale}`, `/${newLocale}`)

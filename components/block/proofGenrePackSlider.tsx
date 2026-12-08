@@ -2,6 +2,7 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
+import { trackZaiusEvent } from '@/services/analytics/zaius';
 
 interface Testimonial {
   id: number;
@@ -35,7 +36,14 @@ export default function ProofGenrePackSlider({ testimonials }: ProofGenrePackSli
     };
   }, [isPlaying, testimonials.length]);
 
-  const handlePlayToggle = () => setIsPlaying((playing) => !playing);
+  const handlePlayToggle = () => {
+    const nextPlaying = !isPlaying;
+    setIsPlaying(nextPlaying);
+    trackZaiusEvent('testimonial', {
+      action: nextPlaying ? 'slideshow_play' : 'slideshow_pause',
+      page_name: 'testimonials',
+    });
+  };
 
   const StarIcon = () => (
     <svg className="w-5 h-5 text-[#0066FF] fill-current" viewBox="0 0 24 24">
@@ -106,11 +114,15 @@ export default function ProofGenrePackSlider({ testimonials }: ProofGenrePackSli
         <div className="flex items-center gap-3">
           <button
             type="button"
-            onClick={() =>
+            onClick={() => {
               setCurrentIndex(
                 (prev) => (prev - 1 + testimonials.length) % testimonials.length
-              )
-            }
+              );
+              trackZaiusEvent('testimonial', {
+                action: 'previous',
+                page_name: 'testimonials',
+              });
+            }}
             className="w-10 h-10 rounded-full border border-slate-200 hover:border-slate-400 flex items-center justify-center transition-colors focus:outline-none"
             aria-label="Previous testimonial"
           >
@@ -119,9 +131,13 @@ export default function ProofGenrePackSlider({ testimonials }: ProofGenrePackSli
 
           <button
             type="button"
-            onClick={() =>
-              setCurrentIndex((prev) => (prev + 1) % testimonials.length)
-            }
+            onClick={() => {
+              setCurrentIndex((prev) => (prev + 1) % testimonials.length);
+              trackZaiusEvent('testimonial', {
+                action: 'next',
+                page_name: 'testimonials',
+              });
+            }}
             className="w-10 h-10 rounded-full border border-slate-200 hover:border-slate-400 flex items-center justify-center transition-colors focus:outline-none"
             aria-label="Next testimonial"
           >

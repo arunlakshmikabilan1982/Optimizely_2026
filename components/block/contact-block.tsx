@@ -1,8 +1,11 @@
+'use client'
+
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { ContactBlock as ContactBlockProps } from '@/lib/optimizely/types/generated'
+import { trackZaiusEvent } from '@/services/analytics/zaius'
 
 export default function ContactBlock({
   title,
@@ -23,7 +26,15 @@ export default function ContactBlock({
           </p>
         </CardHeader>
         <CardContent>
-          <form className="space-y-6">
+          <form
+            className="space-y-6"
+            onSubmit={() =>
+              trackZaiusEvent('contact', {
+                action: 'submit',
+                page_name: 'contact',
+              })
+            }
+          >
             <Input
               className="border-white/15 bg-white/[0.04] text-white placeholder:text-gray-500 focus-visible:ring-sky-400"
               placeholder="Name"

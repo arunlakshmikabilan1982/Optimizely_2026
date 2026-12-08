@@ -1,6 +1,6 @@
 'use client'
 
-import Link from 'next/link'
+import { TrackedLink } from '@/components/analytics/tracked-link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { ApiRequestError } from '@/lib/api/api-manager'
@@ -90,12 +90,18 @@ export default function OrderSummaryPage({ locale }: { locale: string }) {
             Your completed orders and purchase details.
           </p>
         </div>
-        <Link
+        <TrackedLink
           href={`/${locale}/packages`}
+          eventType="navigation"
+          eventProperties={{
+            action: 'select',
+            link_name: 'Browse packages',
+            page_name: 'order_summary',
+          }}
           className="rounded-full border border-white/15 px-4 py-2 text-sm font-semibold text-white hover:bg-white/10"
         >
           Browse packages
-        </Link>
+        </TrackedLink>
       </div>
 
       {isLoading ? (

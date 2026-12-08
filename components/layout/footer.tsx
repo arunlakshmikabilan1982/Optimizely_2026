@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import { TrackedLink } from '@/components/analytics/tracked-link'
 import { Icons } from '@/components/ui/icons'
 import { getValidLocale } from '@/lib/optimizely/utils/language'
 import { optimizely } from '@/lib/optimizely/fetch'
@@ -51,13 +51,19 @@ export async function Footer({ locale }: { locale: string }) {
                     }
 
                     return (
-                      <Link
+                      <TrackedLink
                         key={linkIndex}
                         href={link.href ?? '/'}
+                        eventType="navigation"
+                        eventProperties={{
+                          action: 'select',
+                          link_name: link.label ?? 'footer_link',
+                          page_name: 'footer',
+                        }}
                         className="text-[11px] text-gray-400 hover:text-white transition-colors focus-visible-custom rounded-md w-fit"
                       >
                         {link.label}
-                      </Link>
+                      </TrackedLink>
                     )
                   })}
                 </nav>
@@ -78,13 +84,19 @@ export async function Footer({ locale }: { locale: string }) {
                 if (!appLink) return null
 
                 return (
-                  <a
+                  <TrackedLink
                     key={linkIndex}
                     href={appLink.href || '/'}
+                    eventType="cta"
+                    eventProperties={{
+                      action: 'select',
+                      cta_name: appLink.label ?? 'app_download',
+                      page_name: 'footer',
+                    }}
                     className="bg-black border border-white/20 p-2 rounded text-center text-[11px] flex-1"
                   >
                     {appLink.label}
-                  </a>
+                  </TrackedLink>
                 )
               })}
             </div>            
@@ -96,9 +108,9 @@ export async function Footer({ locale }: { locale: string }) {
             {copyrightText}
           </p>
           <div className="flex gap-4">
-            <a href="#" className="hover:text-white underline text-xs text-gray-500 text-center md:text-left">Privacy Policy</a>
-            <a href="#" className="hover:text-white underline text-xs text-gray-500 text-center md:text-left">Terms of Service</a>
-            <a href="#" className="hover:text-white underline text-xs text-gray-500 text-center md:text-left">Accessibility Statement</a>
+            <TrackedLink href="#" eventType="legal" eventProperties={{ action: 'select', document: 'privacy_policy', page_name: 'footer' }} className="hover:text-white underline text-xs text-gray-500 text-center md:text-left">Privacy Policy</TrackedLink>
+            <TrackedLink href="#" eventType="legal" eventProperties={{ action: 'select', document: 'terms_of_service', page_name: 'footer' }} className="hover:text-white underline text-xs text-gray-500 text-center md:text-left">Terms of Service</TrackedLink>
+            <TrackedLink href="#" eventType="legal" eventProperties={{ action: 'select', document: 'accessibility_statement', page_name: 'footer' }} className="hover:text-white underline text-xs text-gray-500 text-center md:text-left">Accessibility Statement</TrackedLink>
           </div>
           </div>
           <div className="flex gap-3 p-4">
@@ -112,14 +124,20 @@ export async function Footer({ locale }: { locale: string }) {
               const Icon = platform ? Icons?.[platform] : null
 
               return (
-                <Link
+                <TrackedLink
                   key={index}
                   href={link?.href ?? '/'}
+                  eventType="social"
+                  eventProperties={{
+                    action: 'select',
+                    platform: link?.platform ?? 'unknown',
+                    page_name: 'footer',
+                  }}
                   aria-label={link?.platform ?? 'Social link'}
                   className="p-2 rounded-full bg-slate-500 border border-white/10 text-gray-400 hover:text-white hover:border-brand-blue hover:bg-brand-blue/20 transition-colors focus-visible-custom"
                 >
                   {Icon && <Icon className="h-5 w-5" />}
-                </Link>
+                </TrackedLink>
               )
             })}
           </div>
