@@ -2,6 +2,8 @@
 
 import { createElement, ComponentType } from 'react'
 
+// Each map entry has different props; factory() infers the specific props from its key.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type ComponentMap = Record<string, ComponentType<any>>
 
 export default function blocksMapperFactory<TMap extends ComponentMap>(

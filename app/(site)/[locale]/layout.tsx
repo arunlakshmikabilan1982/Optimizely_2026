@@ -4,6 +4,8 @@ import { LOCALES } from '@/lib/optimizely/utils/language'
 import { Header } from '@/components/layout/header'
 import { Footer } from '@/components/layout/footer'
 
+export const dynamic = 'force-dynamic'
+
 const geistSans = Geist({
   variable: '--font-geist-sans',
   subsets: ['latin'],
