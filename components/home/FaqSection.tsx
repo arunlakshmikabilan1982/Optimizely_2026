@@ -1,11 +1,15 @@
 'use client';
 
-import { useOrder } from '@/context/OrderContext';
-import type { FaqEntry } from '@/types';
-import { FaqItem } from './FaqItem';
+import type { FaqEntry } from '@/components/types';
+import { FaqItem } from '@/components/block/faqItem';
 
-export function FaqSection({ faqs }: { faqs: FaqEntry[] }) {
-  const { zipCode } = useOrder();
+export function FaqSection({
+  faqs,
+  zipCode,
+}: {
+  faqs: FaqEntry[];
+  zipCode: string;
+}) {
 
   return (
     <section className="relative left-1/2 right-1/2 -ml-[50vw] -mr-[50vw] w-screen bg-black px-4 py-16 text-white lg:px-8">

@@ -90,7 +90,7 @@ export default function GuidePage() {
           ))
         ) : (
           <div className="p-12 text-center text-slate-400 bg-[#0b1322] rounded-xl border border-slate-800">
-            No channels found matching "{searchQuery}"
+            No channels found matching &quot;{searchQuery}&quot;
           </div>
         )}
       </div>

@@ -7,6 +7,8 @@ function ContentAreaMapper({
   isVisualBuilder = false,
   experienceElements,
 }: {
+  // CMS blocks are dynamically mapped by __typename to generated components.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   blocks?: any[] | null
   preview?: boolean
   isVisualBuilder?: boolean
